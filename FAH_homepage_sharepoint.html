@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAH — Fonditel Automation Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --g900: #0D1F0A;
+    --g800: #1D5109;
+    --g700: #2D7A0F;
+    --g500: #4A9E22;
+    --g300: #8FCE60;
+    --g100: #D4EDBE;
+    --g50:  #EBF5E3;
+    --goff: #F5F9F3;
+    --gray600: #4A5E44;
+    --gray400: #7A8B76;
+    --gray200: #C8D9C2;
+    --white: #FFFFFF;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--goff);
+    color: var(--g900);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--g900);
+    padding: 36px 40px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--g800) 1px, transparent 1px),
+      linear-gradient(90deg, var(--g800) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.45;
+    pointer-events: none;
+  }
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .hero-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--g500);
+    margin-bottom: 10px;
+  }
+  .hero-title {
+    font-family: var(--mono);
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+  .hero-sub {
+    font-size: 13px;
+    font-weight: 300;
+    color: var(--gray400);
+    max-width: 400px;
+  }
+  .hero-stats {
+    display: flex;
+    gap: 32px;
+    flex-shrink: 0;
+  }
+  .stat {
+    text-align: right;
+  }
+  .stat-num {
+    font-family: var(--mono);
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--g300);
+    line-height: 1;
+    display: block;
+  }
+  .stat-label {
+    font-size: 10px;
+    color: var(--gray400);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-top: 4px;
+    display: block;
+  }
+
+  /* ── PHASE BAR ── */
+  .phase-bar {
+    background: var(--g800);
+    border-bottom: 2px solid var(--g500);
+    padding: 0 40px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+  }
+  .phase-bar::-webkit-scrollbar { height: 0; }
+  .ph {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 11px 14px;
+    font-size: 11px;
+    color: var(--g100);
+    white-space: nowrap;
+    border-right: 1px solid rgba(255,255,255,0.08);
+    opacity: 0.7;
+  }
+  .ph-n {
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 600;
+    background: var(--g700);
+    color: var(--g300);
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* ── CONTENT GRID ── */
+  .content {
+    padding: 28px 40px 36px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 700px) {
+    .content { grid-template-columns: 1fr; padding: 20px; }
+    .hero { padding: 24px 20px; }
+    .hero-stats { gap: 20px; }
+    .phase-bar { padding: 0 20px; }
+    .span2 { grid-column: span 1 !important; }
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--gray200);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .card.span2 { grid-column: span 2; }
+  .card.accent {
+    background: var(--g50);
+    border-color: var(--g100);
+  }
+  .card.dark {
+    background: var(--g800);
+    border-color: var(--g700);
+  }
+
+  .card-head {
+    padding: 14px 18px 12px;
+    border-bottom: 1px solid var(--gray200);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card.accent .card-head { border-bottom-color: var(--g100); }
+  .card.dark .card-head { border-bottom-color: rgba(255,255,255,0.1); }
+
+  .card-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: var(--g50);
+    border: 1px solid var(--g100);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .card.dark .card-icon {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.15);
+  }
+
+  .card-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--g800);
+  }
+  .card.dark .card-title { color: var(--g300); }
+
+  .card-body { padding: 16px 18px; }
+
+  /* ── QUICK LINKS ── */
+  .qlinks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .qlink {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 6px;
+    background: var(--goff);
+    border: 1px solid var(--gray200);
+    text-decoration: none;
+    color: var(--g900);
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+  .qlink:hover {
+    background: var(--g50);
+    border-color: var(--g300);
+  }
+  .qlink-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    background: var(--g800);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  .qlink-text {}
+  .qlink-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--g800);
+    display: block;
+    line-height: 1.3;
+  }
+  .qlink-desc {
+    font-size: 10px;
+    color: var(--gray400);
+    display: block;
+  }
+
+  /* ── AUTOMATYZACJE ── */
+  .auto-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .auto-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--goff);
+    border: 1px solid var(--gray200);
+    border-radius: 6px;
+  }
+  .auto-id {
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 600;
+    color: var(--g500);
+    background: var(--g50);
+    border: 1px solid var(--g100);
+    padding: 2px 7px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .auto-info { flex: 1; min-width: 0; }
+  .auto-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--g900);
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .auto-meta {
+    font-size: 10px;
+    color: var(--gray400);
+    display: block;
+  }
+  .auto-badge {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--g700);
+    background: var(--g50);
+    border: 1px solid var(--g100);
+    border-radius: 20px;
+    padding: 2px 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .auto-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--g500);
+  }
+
+  /* ── METRYKI ── */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .metric {
+    background: var(--goff);
+    border: 1px solid var(--gray200);
+    border-radius: 6px;
+    padding: 14px;
+    text-align: center;
+  }
+  .metric-val {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--g800);
+    display: block;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .metric-label {
+    font-size: 10px;
+    color: var(--gray400);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* ── KADENCJA ── */
+  .kadencja {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .kad-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 6px;
+  }
+  .kad-freq {
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 600;
+    color: var(--g300);
+    width: 80px;
+    flex-shrink: 0;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .kad-desc {
+    font-size: 11px;
+    color: var(--g100);
+    font-weight: 300;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    background: var(--g900);
+    padding: 12px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--g800);
+  }
+  .footer-text {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--gray400);
+    letter-spacing: 0.06em;
+  }
+  .footer-ver {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--g500);
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-badge">Fonditel Automation Hub</div>
+      <div class="hero-title">FAH</div>
+      <div class="hero-sub">Wewnętrzny program automatyzacji procesów biurowych Fonditel</div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-num">2</span>
+        <span class="stat-label">Aktywne<br>automatyzacje</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">~7h</span>
+        <span class="stat-label">Oszczędność<br>/ tydzień</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">~336h</span>
+        <span class="stat-label">Oszczędność<br>/ rok</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PHASE BAR -->
+<div class="phase-bar">
+  <div class="ph"><div class="ph-n">1</div>Zgłoszenie</div>
+  <div class="ph"><div class="ph-n">2</div>Koncepcja</div>
+  <div class="ph"><div class="ph-n">3</div>Ścieżka</div>
+  <div class="ph"><div class="ph-n">4</div>POC</div>
+  <div class="ph"><div class="ph-n">5</div>Wdrożenie</div>
+  <div class="ph"><div class="ph-n">6</div>Przekazanie</div>
+  <div class="ph"><div class="ph-n">7</div>Monitoring</div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- QUICK LINKS -->
+  <div class="card span2">
+    <div class="card-head">
+      <div class="card-icon">🔗</div>
+      <div class="card-title">Szybkie akcje</div>
+    </div>
+    <div class="card-body">
+      <div class="qlinks">
+        <a class="qlink" href="https://fonditelspzoo.sharepoint.com/sites/FAH/_layouts/15/listforms.aspx?cid=ZjMzZmI0YjctZmNlNy00NGM0LWEyODctNzc1MmU0ZTcwMTQy&nav=NzU5NjZkOTItYzZjZS00ZjYzLWIyMGYtOTY1ZDkzYmQ4MjBl" target="_blank">
+          <div class="qlink-icon">💡</div>
+          <div class="qlink-text">
+            <span class="qlink-name">Zgłoś pomysł</span>
+            <span class="qlink-desc">Formularz FAH — SharePoint</span>
+          </div>
+        </a>
+        <a class="qlink" href="https://fonditelspzoo.sharepoint.com/sites/FAH/_layouts/15/listforms.aspx?cid=NjkzYTcyOWMtYmVlMi00Y2QwLTliYTUtMTU0NDY5YjFiYTVm&nav=MmM1YWM4ZjUtMzViYS00MDkwLThjMjYtY2Y1ZmE2NDllMGFk" target="_blank">
+          <div class="qlink-icon">👤</div>
+          <div class="qlink-text">
+            <span class="qlink-name">Dołącz do FAH</span>
+            <span class="qlink-desc">Rejestracja uczestnika</span>
+          </div>
+        </a>
+        <a class="qlink" href="https://fonditelspzoo.sharepoint.com/:l:/s/FAH/JAAwr0_0vuf0T6BvSzEobJbSAcpGuv0NqpDT8D5TYBQIX7g?e=XAQJzi" target="_blank">
+          <div class="qlink-icon">📚</div>
+          <div class="qlink-text">
+            <span class="qlink-name">Biblioteka automatyzacji</span>
+            <span class="qlink-desc">Wszystkie wdrożenia Fonditel</span>
+          </div>
+        </a>
+        <a class="qlink" href="#" target="_blank">
+          <div class="qlink-icon">🔄</div>
+          <div class="qlink-text">
+            <span class="qlink-name">Workflow — diagram</span>
+            <span class="qlink-desc">7 faz procesu wdrożenia</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- AKTYWNE AUTOMATYZACJE -->
+  <div class="card span2 accent">
+    <div class="card-head">
+      <div class="card-icon">⚙️</div>
+      <div class="card-title">Aktywne automatyzacje</div>
+    </div>
+    <div class="card-body">
+      <div class="auto-list">
+        <div class="auto-item">
+          <div class="auto-id">FAH-2026-001</div>
+          <div class="auto-info">
+            <span class="auto-name">Generator wniosków o wypisy z rejestru gruntów</span>
+            <span class="auto-meta">Tymoteusz Ponikierski · Dział Projektowania</span>
+          </div>
+          <div class="auto-badge"><div class="auto-dot"></div>~4h/tydz</div>
+        </div>
+        <div class="auto-item">
+          <div class="auto-id">FAH-2026-002</div>
+          <div class="auto-info">
+            <span class="auto-name">ZajęcioPas — generator wniosków o zajęcie pasa drogowego</span>
+            <span class="auto-meta">Krzysztof Bąkowski · Zgłoszenia prac</span>
+          </div>
+          <div class="auto-badge"><div class="auto-dot"></div>~3h/tydz</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- METRYKI -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-icon">📊</div>
+      <div class="card-title">Metryki programu</div>
+    </div>
+    <div class="card-body">
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-val">2</span>
+          <span class="metric-label">Aktywne auto&shy;matyzacje</span>
+        </div>
+        <div class="metric">
+          <span class="metric-val">336h</span>
+          <span class="metric-label">Oszczędność / rok</span>
+        </div>
+        <div class="metric">
+          <span class="metric-val">2</span>
+          <span class="metric-label">Działy objęte programem</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KADENCJA -->
+  <div class="card dark">
+    <div class="card-head">
+      <div class="card-icon">📅</div>
+      <div class="card-title">Kadencja programu</div>
+    </div>
+    <div class="card-body">
+      <div class="kadencja">
+        <div class="kad-row">
+          <div class="kad-freq">Co tydzień</div>
+          <div class="kad-desc">Przegląd nowych zgłoszeń i postępu realizacji</div>
+        </div>
+        <div class="kad-row">
+          <div class="kad-freq">Co miesiąc</div>
+          <div class="kad-desc">Przegląd techniczny aktywnych automatyzacji</div>
+        </div>
+        <div class="kad-row">
+          <div class="kad-freq">Co kwartał</div>
+          <div class="kad-desc">Feedback uczestników, przegląd metryk, priorytety</div>
+        </div>
+        <div class="kad-row">
+          <div class="kad-freq">Co rok</div>
+          <div class="kad-desc">Przegląd strategiczny z zarządem, budżet</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="footer-text">Fonditel Sp. z o.o. — program wewnętrzny · Leader: Jan Brzostowski</div>
+  <div class="footer-ver">FAH v1.0 · maj 2026</div>
+</div>
+
+</body>
+</html>
